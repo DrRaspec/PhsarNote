@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Currency" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <title>Currency</title>
+  <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h3a2 2 0 0 1 0 4H7v3M7 7v11M14 9h3M14 13h3M14 16h3"/>
+</svg>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">PhsarNote app icon</title>
+  <desc id="desc">A market awning combined with a folded price note on a deep green field.</desc>
+
+  <!-- Full-bleed background: Android and iOS apply the launcher-icon mask. -->
+  <rect width="1024" height="1024" fill="#256D5A"/>
+
+  <!-- Restrained 45-degree long shadow. -->
+  <g fill="#1D5748" opacity="0.52">
+    <path d="M686 238 1024 576v338L756 646 616 430 408 430 244 391 282 284 338 238Z"/>
+    <path d="m734 472 290 290v262H462L262 824V566l344 153v105l112-112 16-25Z"/>
+  </g>
+
+  <!-- Note page with a folded lower corner. -->
+  <path fill="#FAFBF8" d="M290 462c35 27 77 35 118 5 31 34 68 43 104 5 36 38 73 29 104-5 41 30 83 22 118-5v225h-96c-18 0-32 14-32 32v105H302c-22 0-40-18-40-40V462Z"/>
+  <path fill="#FAFBF8" d="M634 716h84l-84 84Z"/>
+
+  <!-- Market awning. -->
+  <path fill="#FAFBF8" d="M338 238h348c30 0 44 12 56 46l38 107c12 34 2 64-24 86-18 16-42 23-66 19-37-6-65-32-74-66-9 40-51 68-104 68s-95-28-104-68c-9 34-37 60-74 66-24 4-48-3-66-19-26-22-36-52-24-86l38-107c12-34 26-46 56-46Z"/>
+
+  <!-- Negative-space separation and price-record line. -->
+  <path d="M270 466c41 34 96 38 138 1 32 37 69 45 104 5 35 40 72 32 104-5 42 37 97 33 138-1" fill="none" stroke="#256D5A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="380" y="608" width="264" height="24" rx="12" fill="#256D5A"/>
+</svg>
