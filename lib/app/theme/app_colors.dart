@@ -17,6 +17,23 @@ abstract final class AppColors {
   static const border = Color(0xFFDCE3E8);
   static const divider = Color(0xFFE8ECE9);
 
+  // Dark theme — neutral black
+  static const darkBackground = Color(0xFF000000);
+  static const darkSurface = Color(0xFF0D0D0D);
+  static const darkSurfaceContainer = Color(0xFF171717);
+
+  static const darkText = Color(0xFFF2F2F2);
+  static const darkSecondaryText = Color(0xFFA0A0A0);
+
+  static const darkBorder = Color(0xFF303030);
+  static const darkDivider = Color(0xFF222222);
+
+  static const darkPrimary = Color(0xFF4E9279);
+  static const darkPrimarySoft = Color(0xFF1C1C1C);
+
+  static const darkBlue = Color(0xFF789BC4);
+  static const darkBlueSoft = Color(0xFF1C1C1C);
+
   static const priceIncrease = Color(0xFFE25C5C);
   static const priceDecrease = Color(0xFF43A96B);
   static const outdated = Color(0xFFC68A17);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phsar_note/core/widgets/app_text.dart';
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -42,8 +43,8 @@ class AppButton extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: 8)],
 
-            Text(
-              text,
+            AppText(
+              text: text,
               style:
                   textStyle ??
                   Theme.of(context).textTheme.titleLarge?.copyWith(

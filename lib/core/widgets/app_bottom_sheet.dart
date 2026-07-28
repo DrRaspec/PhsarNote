@@ -20,7 +20,7 @@ class AppBottomSheet {
       context: context,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      backgroundColor: backgroundColor ?? Colors.white,
+      backgroundColor: backgroundColor ?? Theme.of(context).colorScheme.surface,
       elevation: elevation ?? 8.0,
       shape:
           shape ??

@@ -7,112 +7,116 @@ class PriceRecord {
     required this.marketId,
     required this.priceMinor,
     required this.currencyCode,
-    required this.quantity,
+    required this.quantityValue,
     required this.unitCode,
-    required this.normalizedPriceMinor,
+    required this.normalizedQuantity,
     required this.normalizedUnitCode,
+    required this.normalizedPriceMinor,
     this.sellerName,
     this.note,
-    this.imagePath,
+    this.photoPath,
     required this.recordedAt,
     this.createdAt,
     this.updatedAt,
   });
 
-  final int? id;
-  final int productId;
-  final int marketId;
-
-  /// Price in the currency's smallest unit (USD cents; whole KHR).
+  final String? id;
+  final String productId;
+  final String marketId;
   final int priceMinor;
   final String currencyCode;
-  final double quantity;
+  final double quantityValue;
   final String unitCode;
-
-  /// Price scaled to the product's default quantity for fast comparison.
-  final int normalizedPriceMinor;
+  final double normalizedQuantity;
   final String normalizedUnitCode;
-
+  final int normalizedPriceMinor;
   final String? sellerName;
   final String? note;
-  final String? imagePath;
+  final String? photoPath;
   final DateTime recordedAt;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  static int normalizePrice({
-    required int priceMinor,
-    required double enteredQuantity,
-    required double productDefaultQuantity,
-  }) {
-    if (priceMinor <= 0 ||
-        enteredQuantity <= 0 ||
-        productDefaultQuantity <= 0) {
-      throw ArgumentError('Price and quantities must be greater than zero.');
-    }
-
-    return (priceMinor * productDefaultQuantity / enteredQuantity).round();
-  }
-
-  Map<String, Object?> toMap() {
-    return {
-      if (id != null) PriceRecordsTable.columnId: id,
-      PriceRecordsTable.columnProductId: productId,
-      PriceRecordsTable.columnMarketId: marketId,
-      PriceRecordsTable.columnPriceMinor: priceMinor,
-      PriceRecordsTable.columnCurrencyCode: currencyCode.toUpperCase(),
-      PriceRecordsTable.columnQuantity: quantity,
-      PriceRecordsTable.columnUnitCode: unitCode,
-      PriceRecordsTable.columnNormalizedPriceMinor: normalizedPriceMinor,
-      PriceRecordsTable.columnNormalizedUnitCode: normalizedUnitCode,
-      PriceRecordsTable.columnSellerName: _trimmedOrNull(sellerName),
-      PriceRecordsTable.columnNote: _trimmedOrNull(note),
-      PriceRecordsTable.columnImagePath: imagePath,
-      PriceRecordsTable.columnRecordedAt: recordedAt.toUtc().toIso8601String(),
-      if (createdAt != null)
-        PriceRecordsTable.columnCreatedAt: createdAt!.toUtc().toIso8601String(),
-      if (updatedAt != null)
-        PriceRecordsTable.columnUpdatedAt: updatedAt!.toUtc().toIso8601String(),
+  static NormalizedQuantity normalizeQuantity(double quantity, String unit) {
+    if (quantity <= 0) throw ArgumentError.value(quantity, 'quantity');
+    return switch (unit.toLowerCase()) {
+      'g' => NormalizedQuantity(quantity / 1000, 'kg'),
+      'ml' => NormalizedQuantity(quantity / 1000, 'l'),
+      'dozen' => NormalizedQuantity(quantity * 12, 'item'),
+      'pc' || 'piece' => NormalizedQuantity(quantity, 'item'),
+      _ => NormalizedQuantity(quantity, unit.toLowerCase()),
     };
   }
 
-  factory PriceRecord.fromMap(Map<String, Object?> map) {
-    return PriceRecord(
-      id: (map[PriceRecordsTable.columnId] as num).toInt(),
-      productId: (map[PriceRecordsTable.columnProductId] as num).toInt(),
-      marketId: (map[PriceRecordsTable.columnMarketId] as num).toInt(),
-      priceMinor: (map[PriceRecordsTable.columnPriceMinor] as num).toInt(),
-      currencyCode: map[PriceRecordsTable.columnCurrencyCode] as String,
-      quantity: (map[PriceRecordsTable.columnQuantity] as num).toDouble(),
-      unitCode: map[PriceRecordsTable.columnUnitCode] as String,
-      normalizedPriceMinor:
-          (map[PriceRecordsTable.columnNormalizedPriceMinor] as num).toInt(),
-      normalizedUnitCode:
-          map[PriceRecordsTable.columnNormalizedUnitCode] as String,
-      sellerName: map[PriceRecordsTable.columnSellerName] as String?,
-      note: map[PriceRecordsTable.columnNote] as String?,
-      imagePath: map[PriceRecordsTable.columnImagePath] as String?,
-      recordedAt:
-          _parseDateTime(map[PriceRecordsTable.columnRecordedAt]) ??
-          (throw const FormatException('Invalid price record date.')),
-      createdAt: _parseDateTime(map[PriceRecordsTable.columnCreatedAt]),
-      updatedAt: _parseDateTime(map[PriceRecordsTable.columnUpdatedAt]),
-    );
-  }
-
-  static String? _trimmedOrNull(String? value) {
-    final trimmed = value?.trim();
-    return trimmed == null || trimmed.isEmpty ? null : trimmed;
-  }
-
-  static DateTime? _parseDateTime(Object? value) {
-    if (value is! String || value.isEmpty) {
-      return null;
+  static int normalizePrice({
+    required int priceMinor,
+    required double normalizedQuantity,
+  }) {
+    if (priceMinor <= 0 || normalizedQuantity <= 0) {
+      throw ArgumentError('Price and quantity must be greater than zero.');
     }
-    final formatted = value.replaceFirst(' ', 'T');
-    final hasTimezone =
-        formatted.endsWith('Z') ||
-        RegExp(r'[+-]\d{2}:\d{2}$').hasMatch(formatted);
-    return DateTime.tryParse(hasTimezone ? formatted : '${formatted}Z');
+    return (priceMinor / normalizedQuantity).round();
   }
+
+  Map<String, Object?> toMap() => {
+    if (id != null) PriceRecordsTable.columnId: id,
+    PriceRecordsTable.columnProductId: productId,
+    PriceRecordsTable.columnMarketId: marketId,
+    PriceRecordsTable.columnPriceMinor: priceMinor,
+    PriceRecordsTable.columnCurrencyCode: currencyCode.toUpperCase(),
+    PriceRecordsTable.columnQuantityValue: quantityValue,
+    PriceRecordsTable.columnUnitCode: unitCode,
+    PriceRecordsTable.columnNormalizedQuantity: normalizedQuantity,
+    PriceRecordsTable.columnNormalizedUnitCode: normalizedUnitCode,
+    PriceRecordsTable.columnNormalizedPriceMinor: normalizedPriceMinor,
+    PriceRecordsTable.columnSellerName: _trimmed(sellerName),
+    PriceRecordsTable.columnNote: _trimmed(note),
+    PriceRecordsTable.columnPhotoPath: photoPath,
+    PriceRecordsTable.columnRecordedAt: recordedAt.millisecondsSinceEpoch,
+    if (createdAt != null)
+      PriceRecordsTable.columnCreatedAt: createdAt!.millisecondsSinceEpoch,
+    if (updatedAt != null)
+      PriceRecordsTable.columnUpdatedAt: updatedAt!.millisecondsSinceEpoch,
+  };
+
+  factory PriceRecord.fromMap(Map<String, Object?> map) => PriceRecord(
+    id: map[PriceRecordsTable.columnId] as String,
+    productId: map[PriceRecordsTable.columnProductId] as String,
+    marketId: map[PriceRecordsTable.columnMarketId] as String,
+    priceMinor: (map[PriceRecordsTable.columnPriceMinor] as num).toInt(),
+    currencyCode: map[PriceRecordsTable.columnCurrencyCode] as String,
+    quantityValue: (map[PriceRecordsTable.columnQuantityValue] as num)
+        .toDouble(),
+    unitCode: map[PriceRecordsTable.columnUnitCode] as String,
+    normalizedQuantity: (map[PriceRecordsTable.columnNormalizedQuantity] as num)
+        .toDouble(),
+    normalizedUnitCode:
+        map[PriceRecordsTable.columnNormalizedUnitCode] as String,
+    normalizedPriceMinor:
+        (map[PriceRecordsTable.columnNormalizedPriceMinor] as num).toInt(),
+    sellerName: map[PriceRecordsTable.columnSellerName] as String?,
+    note: map[PriceRecordsTable.columnNote] as String?,
+    photoPath: map[PriceRecordsTable.columnPhotoPath] as String?,
+    recordedAt: _date(map[PriceRecordsTable.columnRecordedAt])!,
+    createdAt: _date(map[PriceRecordsTable.columnCreatedAt]),
+    updatedAt: _date(map[PriceRecordsTable.columnUpdatedAt]),
+  );
+
+  static String? _trimmed(String? value) {
+    final result = value?.trim();
+    return result == null || result.isEmpty ? null : result;
+  }
+
+  static DateTime? _date(Object? value) => value == null
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(
+          (value as num).toInt(),
+          isUtc: true,
+        );
+}
+
+class NormalizedQuantity {
+  const NormalizedQuantity(this.value, this.unitCode);
+  final double value;
+  final String unitCode;
 }

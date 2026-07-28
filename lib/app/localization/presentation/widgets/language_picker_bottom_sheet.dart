@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:phsar_note/app/localization/locale_key.dart';
+import 'package:phsar_note/app/localization/locale_keys.dart';
 import 'package:phsar_note/app/localization/translation_controller.dart';
-import 'package:phsar_note/app/theme/app_colors.dart';
 import 'package:phsar_note/core/widgets/app_bottom_sheet.dart';
+import 'package:phsar_note/core/widgets/app_text.dart';
 
 class LanguagePickerBottomSheet {
   static final _translationCtrl = Get.find<TranslationController>();
@@ -22,8 +22,8 @@ class LanguagePickerBottomSheet {
             mainAxisSize: .min,
             crossAxisAlignment: .start,
             children: [
-              Text(
-                LocaleKey.chooseLanguage.tr,
+              AppText(
+                text: LocaleKeys.chooseLanguage.tr,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
 
@@ -72,11 +72,11 @@ class LanguagePickerBottomSheet {
                       ),
                       child: ListTile(
                         contentPadding: .zero,
-                        title: Text(
-                          language.nativeName,
+                        title: AppText(
+                          text: language.nativeName,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        subtitle: Text(language.englishName),
+                        subtitle: AppText(text: language.englishName),
                         trailing: isSelected
                             ? Container(
                                 padding: const .all(4),
@@ -87,7 +87,9 @@ class LanguagePickerBottomSheet {
                                 child: Icon(
                                   Icons.check,
                                   size: 16,
-                                  color: AppColors.white,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                               )
                             : null,

@@ -3,19 +3,19 @@ import 'package:phsar_note/core/database/tables/products_table.dart';
 
 abstract final class PriceRecordsTable {
   static const String tableName = 'price_records';
-
   static const String columnId = 'id';
   static const String columnProductId = 'product_id';
   static const String columnMarketId = 'market_id';
   static const String columnPriceMinor = 'price_minor';
   static const String columnCurrencyCode = 'currency_code';
-  static const String columnQuantity = 'quantity';
+  static const String columnQuantityValue = 'quantity_value';
   static const String columnUnitCode = 'unit_code';
-  static const String columnNormalizedPriceMinor = 'normalized_price_minor';
+  static const String columnNormalizedQuantity = 'normalized_quantity';
   static const String columnNormalizedUnitCode = 'normalized_unit_code';
+  static const String columnNormalizedPriceMinor = 'normalized_price_minor';
   static const String columnSellerName = 'seller_name';
   static const String columnNote = 'note';
-  static const String columnImagePath = 'image_path';
+  static const String columnPhotoPath = 'photo_path';
   static const String columnRecordedAt = 'recorded_at';
   static const String columnCreatedAt = 'created_at';
   static const String columnUpdatedAt = 'updated_at';
@@ -23,23 +23,22 @@ abstract final class PriceRecordsTable {
   static const String createTableQuery =
       '''
     CREATE TABLE IF NOT EXISTS $tableName (
-      $columnId INTEGER PRIMARY KEY AUTOINCREMENT,
-      $columnProductId INTEGER NOT NULL,
-      $columnMarketId INTEGER NOT NULL,
+      $columnId TEXT PRIMARY KEY,
+      $columnProductId TEXT NOT NULL,
+      $columnMarketId TEXT NOT NULL,
       $columnPriceMinor INTEGER NOT NULL CHECK ($columnPriceMinor > 0),
-      $columnCurrencyCode TEXT NOT NULL CHECK (length($columnCurrencyCode) = 3),
-      $columnQuantity REAL NOT NULL CHECK ($columnQuantity > 0),
+      $columnCurrencyCode TEXT NOT NULL CHECK ($columnCurrencyCode IN ('KHR', 'USD')),
+      $columnQuantityValue REAL NOT NULL CHECK ($columnQuantityValue > 0),
       $columnUnitCode TEXT NOT NULL,
-      $columnNormalizedPriceMinor INTEGER NOT NULL
-        CHECK ($columnNormalizedPriceMinor > 0),
+      $columnNormalizedQuantity REAL NOT NULL CHECK ($columnNormalizedQuantity > 0),
       $columnNormalizedUnitCode TEXT NOT NULL,
+      $columnNormalizedPriceMinor INTEGER NOT NULL CHECK ($columnNormalizedPriceMinor > 0),
       $columnSellerName TEXT,
       $columnNote TEXT,
-      $columnImagePath TEXT,
-      $columnRecordedAt TEXT NOT NULL,
-      $columnCreatedAt TEXT NOT NULL DEFAULT (datetime('now')),
-      $columnUpdatedAt TEXT,
-
+      $columnPhotoPath TEXT,
+      $columnRecordedAt INTEGER NOT NULL,
+      $columnCreatedAt INTEGER NOT NULL,
+      $columnUpdatedAt INTEGER NOT NULL,
       FOREIGN KEY ($columnProductId)
         REFERENCES ${ProductsTable.tableName}(${ProductsTable.columnId})
         ON DELETE RESTRICT,
@@ -71,10 +70,5 @@ abstract final class PriceRecordsTable {
       $columnNormalizedUnitCode,
       $columnRecordedAt DESC
     )
-  ''';
-
-  static const String dropTableQuery =
-      '''
-    DROP TABLE IF EXISTS $tableName
   ''';
 }

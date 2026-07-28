@@ -12,6 +12,8 @@ class AppText extends StatelessWidget {
     this.overflow,
     this.locale,
     this.textAlign,
+    this.color,
+    this.fontSize,
     this.style,
   });
 
@@ -22,14 +24,17 @@ class AppText extends StatelessWidget {
   final TextOverflow? overflow;
   final Locale? locale;
   final TextAlign? textAlign;
+  final Color? color;
+  final double? fontSize;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final textFontSize =
+        fontSize ??
         style?.fontSize ??
         Theme.of(context).textTheme.bodyMedium?.fontSize ??
-        14;
+        13;
 
     return Text(
       enabledTranslation ? text.tr : text,
@@ -39,6 +44,7 @@ class AppText extends StatelessWidget {
       textAlign: textAlign ?? TextAlign.start,
       style: (style ?? Theme.of(context).textTheme.bodyMedium)?.copyWith(
         fontSize: enabledResponsive ? textFontSize.sp : textFontSize,
+        color: color,
       ),
     );
   }

@@ -3,15 +3,15 @@ import 'package:get/get.dart';
 import 'package:phsar_note/app/localization/presentation/widgets/language_picker_bottom_sheet.dart';
 import 'package:phsar_note/app/localization/translation_controller.dart';
 import 'package:phsar_note/app/routes/app_routes.dart';
-import 'package:phsar_note/features/onboarding/data/sources/onboarding_local_source.dart';
+import 'package:phsar_note/features/onboarding/domain/repositories/onboarding_repository.dart';
 
 class OnboardingController extends GetxController {
   OnboardingController({
-    required this._localSource,
+    required this._repository,
     required this._translationController,
   });
 
-  final OnboardingLocalSource _localSource;
+  final OnboardingRepository _repository;
   final TranslationController _translationController;
 
   final selectedLocale = Rx<Locale?>(null);
@@ -23,7 +23,7 @@ class OnboardingController extends GetxController {
   }
 
   Future<void> completeOnboarding() async {
-    await _localSource.markCompleted();
+    await _repository.markCompleted();
     Get.offAllNamed(AppRoutes.home);
   }
 

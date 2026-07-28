@@ -55,8 +55,12 @@ class $AssetsIllustrationsGen {
   SvgGenImage get activityClipboard =>
       const SvgGenImage('assets/illustrations/activity_clipboard.svg');
 
+  /// File path: assets/illustrations/empty_price_data.png
+  AssetGenImage get emptyPriceData =>
+      const AssetGenImage('assets/illustrations/empty_price_data.png');
+
   /// List of all assets
-  List<SvgGenImage> get values => [activityClipboard];
+  List<dynamic> get values => [activityClipboard, emptyPriceData];
 }
 
 class $AssetsImagesGen {
@@ -283,6 +287,19 @@ class $AssetsIconsNavigationGen {
 class $AssetsIconsProductsGen {
   const $AssetsIconsProductsGen();
 
+  /// File path: assets/icons/products/apple.svg
+  SvgGenImage get apple => const SvgGenImage('assets/icons/products/apple.svg');
+
+  /// File path: assets/icons/products/beef.svg
+  SvgGenImage get beef => const SvgGenImage('assets/icons/products/beef.svg');
+
+  /// File path: assets/icons/products/beverage.svg
+  SvgGenImage get beverage =>
+      const SvgGenImage('assets/icons/products/beverage.svg');
+
+  /// File path: assets/icons/products/bread.svg
+  SvgGenImage get bread => const SvgGenImage('assets/icons/products/bread.svg');
+
   /// File path: assets/icons/products/chicken.svg
   SvgGenImage get chicken =>
       const SvgGenImage('assets/icons/products/chicken.svg');
@@ -295,6 +312,9 @@ class $AssetsIconsProductsGen {
   SvgGenImage get farmEggs =>
       const SvgGenImage('assets/icons/products/farm_eggs.svg');
 
+  /// File path: assets/icons/products/fish.svg
+  SvgGenImage get fish => const SvgGenImage('assets/icons/products/fish.svg');
+
   /// File path: assets/icons/products/generic_product.svg
   SvgGenImage get genericProduct =>
       const SvgGenImage('assets/icons/products/generic_product.svg');
@@ -303,9 +323,19 @@ class $AssetsIconsProductsGen {
   SvgGenImage get jasmineRice =>
       const SvgGenImage('assets/icons/products/jasmine_rice.svg');
 
+  /// File path: assets/icons/products/milk.svg
+  SvgGenImage get milk => const SvgGenImage('assets/icons/products/milk.svg');
+
+  /// File path: assets/icons/products/noodles.svg
+  SvgGenImage get noodles =>
+      const SvgGenImage('assets/icons/products/noodles.svg');
+
   /// File path: assets/icons/products/pork_belly.svg
   SvgGenImage get porkBelly =>
       const SvgGenImage('assets/icons/products/pork_belly.svg');
+
+  /// File path: assets/icons/products/sugar.svg
+  SvgGenImage get sugar => const SvgGenImage('assets/icons/products/sugar.svg');
 
   /// File path: assets/icons/products/tomatoes.svg
   SvgGenImage get tomatoes =>
@@ -313,12 +343,20 @@ class $AssetsIconsProductsGen {
 
   /// List of all assets
   List<SvgGenImage> get values => [
+    apple,
+    beef,
+    beverage,
+    bread,
     chicken,
     cookingOil,
     farmEggs,
+    fish,
     genericProduct,
     jasmineRice,
+    milk,
+    noodles,
     porkBelly,
+    sugar,
     tomatoes,
   ];
 }

@@ -1,15 +1,64 @@
 import 'package:phsar_note/core/database/app_database.dart';
 import 'package:phsar_note/core/database/models/price_record.dart';
 import 'package:phsar_note/core/database/tables/price_records_table.dart';
+import 'package:uuid/uuid.dart';
 
 class PriceRecordDao {
-  Future<int> insertPriceRecord(PriceRecord record) async {
+  static const _uuid = Uuid();
+  Future<int> countRecords({DateTime? from, DateTime? to}) async {
+    final clauses = <String>[];
+    final arguments = <Object?>[];
+    _addDateRange(clauses, arguments, from: from, to: to);
     final db = await AppDatabase.instance.database;
-    final values = record.toMap()..remove(PriceRecordsTable.columnId);
-    return db.insert(PriceRecordsTable.tableName, values);
+    final result = await db.rawQuery(
+      'SELECT COUNT(*) AS count FROM ${PriceRecordsTable.tableName}'
+      '${clauses.isEmpty ? '' : ' WHERE ${clauses.join(' AND ')}'}',
+      arguments,
+    );
+    return (result.first['count'] as num).toInt();
   }
 
-  Future<PriceRecord?> getPriceRecordById(int id) async {
+  Future<List<PriceRecord>> getRecentRecords({int limit = 1000}) async {
+    return getRecords(limit: limit);
+  }
+
+  Future<List<PriceRecord>> getRecords({
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  }) async {
+    final clauses = <String>[];
+    final arguments = <Object?>[];
+    _addDateRange(clauses, arguments, from: from, to: to);
+    final db = await AppDatabase.instance.database;
+    final maps = await db.query(
+      PriceRecordsTable.tableName,
+      where: clauses.isEmpty ? null : clauses.join(' AND '),
+      whereArgs: arguments.isEmpty ? null : arguments,
+      orderBy:
+          '${PriceRecordsTable.columnRecordedAt} DESC, '
+          '${PriceRecordsTable.columnId} DESC',
+      limit: limit,
+    );
+    return maps.map(PriceRecord.fromMap).toList();
+  }
+
+  Future<String> insertPriceRecord(PriceRecord record) async {
+    final db = await AppDatabase.instance.database;
+    final id = record.id ?? _uuid.v4();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert(PriceRecordsTable.tableName, {
+      ...record.toMap(),
+      PriceRecordsTable.columnId: id,
+      PriceRecordsTable.columnCreatedAt:
+          record.createdAt?.millisecondsSinceEpoch ?? now,
+      PriceRecordsTable.columnUpdatedAt:
+          record.updatedAt?.millisecondsSinceEpoch ?? now,
+    });
+    return id;
+  }
+
+  Future<PriceRecord?> getPriceRecordById(String id) async {
     final db = await AppDatabase.instance.database;
     final maps = await db.query(
       PriceRecordsTable.tableName,
@@ -21,7 +70,7 @@ class PriceRecordDao {
   }
 
   Future<List<PriceRecord>> getProductHistory(
-    int productId, {
+    String productId, {
     DateTime? from,
     DateTime? to,
     int? limit,
@@ -44,7 +93,7 @@ class PriceRecordDao {
   }
 
   Future<List<PriceRecord>> getMarketHistory(
-    int marketId, {
+    String marketId, {
     DateTime? from,
     DateTime? to,
     int? limit,
@@ -66,13 +115,13 @@ class PriceRecordDao {
     return maps.map(PriceRecord.fromMap).toList();
   }
 
-  Future<PriceRecord?> getLatestProductPrice(int productId) async {
+  Future<PriceRecord?> getLatestProductPrice(String productId) async {
     final records = await getProductHistory(productId, limit: 1);
     return records.isEmpty ? null : records.first;
   }
 
   Future<List<PriceRecord>> compareLatestPrices({
-    required int productId,
+    required String productId,
     required String currencyCode,
     required String normalizedUnitCode,
   }) async {
@@ -116,9 +165,8 @@ class PriceRecordDao {
     final db = await AppDatabase.instance.database;
     final values = record.toMap()
       ..remove(PriceRecordsTable.columnId)
-      ..[PriceRecordsTable.columnUpdatedAt] = DateTime.now()
-          .toUtc()
-          .toIso8601String();
+      ..[PriceRecordsTable.columnUpdatedAt] =
+          DateTime.now().millisecondsSinceEpoch;
     final updatedRows = await db.update(
       PriceRecordsTable.tableName,
       values,
@@ -128,7 +176,7 @@ class PriceRecordDao {
     return updatedRows == 1;
   }
 
-  Future<bool> deletePriceRecord(int id) async {
+  Future<bool> deletePriceRecord(String id) async {
     final db = await AppDatabase.instance.database;
     final deletedRows = await db.delete(
       PriceRecordsTable.tableName,
@@ -146,11 +194,11 @@ class PriceRecordDao {
   }) {
     if (from != null) {
       clauses.add('${PriceRecordsTable.columnRecordedAt} >= ?');
-      arguments.add(from.toUtc().toIso8601String());
+      arguments.add(from.millisecondsSinceEpoch);
     }
     if (to != null) {
       clauses.add('${PriceRecordsTable.columnRecordedAt} < ?');
-      arguments.add(to.toUtc().toIso8601String());
+      arguments.add(to.millisecondsSinceEpoch);
     }
   }
 }

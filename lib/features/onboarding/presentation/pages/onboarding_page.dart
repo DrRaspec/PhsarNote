@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:phsar_note/app/localization/locale_key.dart';
+import 'package:phsar_note/app/localization/locale_keys.dart';
 import 'package:phsar_note/app/localization/translation_controller.dart';
 import 'package:phsar_note/core/widgets/app_button.dart';
+import 'package:phsar_note/core/widgets/app_text.dart';
 import 'package:phsar_note/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:phsar_note/gen/assets.gen.dart';
 
@@ -40,8 +41,8 @@ class OnboardingPage extends GetView<OnboardingController> {
 
                   GetX<TranslationController>(
                     builder: (translationCtrl) {
-                      return Text(
-                        translationCtrl.getCurrentLanguage().nativeName,
+                      return AppText(
+                        text: translationCtrl.getCurrentLanguage().nativeName,
                         style: Theme.of(context).textTheme.bodyMedium,
                       );
                     },
@@ -88,9 +89,9 @@ class OnboardingPage extends GetView<OnboardingController> {
 
                     const Gap(18),
 
-                    Text(
-                      LocaleKey.onboardinggTitle.tr,
-                      textAlign: .center,
+                    AppText(
+                      text: LocaleKeys.onboardinggTitle.tr,
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.displaySmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -100,9 +101,9 @@ class OnboardingPage extends GetView<OnboardingController> {
 
                     Padding(
                       padding: const .symmetric(horizontal: 16),
-                      child: Text(
-                        LocaleKey.onboardingSubtitle.tr,
-                        textAlign: .center,
+                      child: AppText(
+                        text: LocaleKeys.onboardingSubtitle.tr,
+                        textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
@@ -111,7 +112,7 @@ class OnboardingPage extends GetView<OnboardingController> {
               ),
 
               AppButton(
-                text: LocaleKey.getStarted.tr,
+                text: LocaleKeys.getStarted.tr,
                 onPressed: () async {
                   await controller.completeOnboarding();
                 },

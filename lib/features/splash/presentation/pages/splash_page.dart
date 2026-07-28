@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:phsar_note/app/routes/app_routes.dart';
 import 'package:phsar_note/app/theme/app_colors.dart';
-import 'package:phsar_note/features/onboarding/data/sources/onboarding_local_source.dart';
+import 'package:phsar_note/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:phsar_note/gen/assets.gen.dart';
 
 class SplashPage extends StatefulWidget {
@@ -19,7 +19,7 @@ class SplashPageState extends State<SplashPage>
   late final AnimationController _controller;
   Timer? _fallbackTimer;
 
-  final onboardingLocalSource = Get.find<OnboardingLocalSource>();
+  final onboardingRepository = Get.find<OnboardingRepository>();
 
   @override
   void initState() {
@@ -48,7 +48,7 @@ class SplashPageState extends State<SplashPage>
     if (!mounted) return;
 
     _fallbackTimer?.cancel();
-    final hasCompletedOnboarding = await onboardingLocalSource.isCompleted();
+    final hasCompletedOnboarding = await onboardingRepository.isCompleted();
     if (hasCompletedOnboarding) {
       Get.offNamed(AppRoutes.home);
     } else {

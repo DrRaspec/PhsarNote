@@ -1,8 +1,10 @@
 import 'package:phsar_note/core/database/app_database.dart';
 import 'package:phsar_note/core/database/models/market.dart';
 import 'package:phsar_note/core/database/tables/markets_table.dart';
+import 'package:uuid/uuid.dart';
 
 class MarketDao {
+  static const _uuid = Uuid();
   Future<List<Market>> getMarkets({
     String? search,
     bool favoritesOnly = false,
@@ -22,11 +24,9 @@ class MarketDao {
     if (normalizedSearch != null && normalizedSearch.isNotEmpty) {
       clauses.add(
         '(${MarketsTable.columnName} LIKE ? COLLATE NOCASE '
-        'OR ${MarketsTable.columnArea} LIKE ? COLLATE NOCASE '
         'OR ${MarketsTable.columnAddress} LIKE ? COLLATE NOCASE)',
       );
       arguments
-        ..add('%$normalizedSearch%')
         ..add('%$normalizedSearch%')
         ..add('%$normalizedSearch%');
     }
@@ -42,7 +42,7 @@ class MarketDao {
     return maps.map(Market.fromMap).toList();
   }
 
-  Future<Market?> getMarketById(int id) async {
+  Future<Market?> getMarketById(String id) async {
     final db = await AppDatabase.instance.database;
     final maps = await db.query(
       MarketsTable.tableName,
@@ -53,10 +53,19 @@ class MarketDao {
     return maps.isEmpty ? null : Market.fromMap(maps.first);
   }
 
-  Future<int> insertMarket(Market market) async {
+  Future<String> insertMarket(Market market) async {
     final db = await AppDatabase.instance.database;
-    final values = market.toMap()..remove(MarketsTable.columnId);
-    return db.insert(MarketsTable.tableName, values);
+    final id = market.id ?? _uuid.v4();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.insert(MarketsTable.tableName, {
+      ...market.toMap(),
+      MarketsTable.columnId: id,
+      MarketsTable.columnCreatedAt:
+          market.createdAt?.millisecondsSinceEpoch ?? now,
+      MarketsTable.columnUpdatedAt:
+          market.updatedAt?.millisecondsSinceEpoch ?? now,
+    });
+    return id;
   }
 
   Future<bool> updateMarket(Market market) async {
@@ -68,9 +77,7 @@ class MarketDao {
     final db = await AppDatabase.instance.database;
     final values = market.toMap()
       ..remove(MarketsTable.columnId)
-      ..[MarketsTable.columnUpdatedAt] = DateTime.now()
-          .toUtc()
-          .toIso8601String();
+      ..[MarketsTable.columnUpdatedAt] = DateTime.now().millisecondsSinceEpoch;
     final updatedRows = await db.update(
       MarketsTable.tableName,
       values,
@@ -80,7 +87,7 @@ class MarketDao {
     return updatedRows == 1;
   }
 
-  Future<bool> setFavorite(int id, {required bool favorite}) async {
+  Future<bool> setFavorite(String id, {required bool favorite}) async {
     return _updateFlag(
       id,
       column: MarketsTable.columnIsFavorite,
@@ -88,7 +95,7 @@ class MarketDao {
     );
   }
 
-  Future<bool> archiveMarket(int id, {bool archived = true}) async {
+  Future<bool> archiveMarket(String id, {bool archived = true}) async {
     return _updateFlag(
       id,
       column: MarketsTable.columnIsArchived,
@@ -97,7 +104,7 @@ class MarketDao {
   }
 
   Future<bool> _updateFlag(
-    int id, {
+    String id, {
     required String column,
     required bool value,
   }) async {
@@ -106,7 +113,7 @@ class MarketDao {
       MarketsTable.tableName,
       {
         column: value ? 1 : 0,
-        MarketsTable.columnUpdatedAt: DateTime.now().toUtc().toIso8601String(),
+        MarketsTable.columnUpdatedAt: DateTime.now().millisecondsSinceEpoch,
       },
       where: '${MarketsTable.columnId} = ?',
       whereArgs: [id],

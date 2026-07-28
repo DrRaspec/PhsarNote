@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>PhsarNote uses the camera to attach local product or receipt photos to price records.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PhsarNote uses your photo library to attach local product or receipt photos to price records.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

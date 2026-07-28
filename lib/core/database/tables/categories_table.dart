@@ -1,6 +1,5 @@
 abstract final class CategoriesTable {
   static const String tableName = 'categories';
-
   static const String columnId = 'id';
   static const String columnName = 'name';
   static const String columnIconKey = 'icon_key';
@@ -14,15 +13,15 @@ abstract final class CategoriesTable {
   static const String createTableQuery =
       '''
     CREATE TABLE IF NOT EXISTS $tableName (
-      $columnId INTEGER PRIMARY KEY AUTOINCREMENT,
-      $columnName TEXT NOT NULL COLLATE NOCASE UNIQUE,
-      $columnIconKey TEXT NOT NULL,
-      $columnColorHex TEXT NOT NULL,
+      $columnId TEXT PRIMARY KEY,
+      $columnName TEXT NOT NULL COLLATE NOCASE,
+      $columnIconKey TEXT,
+      $columnColorHex TEXT,
       $columnSortOrder INTEGER NOT NULL DEFAULT 0 CHECK ($columnSortOrder >= 0),
       $columnIsSystem INTEGER NOT NULL DEFAULT 0 CHECK ($columnIsSystem IN (0, 1)),
       $columnIsArchived INTEGER NOT NULL DEFAULT 0 CHECK ($columnIsArchived IN (0, 1)),
-      $columnCreatedAt TEXT NOT NULL DEFAULT (datetime('now')),
-      $columnUpdatedAt TEXT
+      $columnCreatedAt INTEGER NOT NULL,
+      $columnUpdatedAt INTEGER NOT NULL
     )
   ''';
 
@@ -32,8 +31,10 @@ abstract final class CategoriesTable {
     ON $tableName ($columnIsArchived, $columnSortOrder, $columnName)
   ''';
 
-  static const String dropTableQuery =
+  static const String createUniqueSystemNameIndexQuery =
       '''
-    DROP TABLE IF EXISTS $tableName
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_unique_system_name
+    ON $tableName ($columnName COLLATE NOCASE)
+    WHERE $columnIsSystem = 1
   ''';
 }

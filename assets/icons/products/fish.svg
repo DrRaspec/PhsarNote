@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Fish" fill="none" stroke="#256D5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fish</title>
+  <path d="M4 12c2.7-3.7 5.8-5.5 9.2-5.5 2.8 0 5.1 1.5 6.8 5.5-1.7 4-4 5.5-6.8 5.5C9.8 17.5 6.7 15.7 4 12Z"/>
+  <path d="m4 12-2.2-3.3v6.6L4 12ZM15.2 7.1c-.8 1.2-1.2 2.8-1.2 4.9s.4 3.7 1.2 4.9"/>
+  <circle cx="17.2" cy="10.8" r=".55" fill="#256D5A" stroke="none"/>
+</svg>

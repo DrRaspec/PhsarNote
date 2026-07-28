@@ -9,7 +9,9 @@ import 'package:phsar_note/app/routes/app_pages.dart';
 import 'package:phsar_note/app/theme/app_theme.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, required this.initialThemeMode});
+
+  final ThemeMode initialThemeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,8 @@ class App extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'PhsarNote',
         theme: AppTheme.lightTheme,
-        themeMode: ThemeMode.light,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: initialThemeMode,
         translations: AppTranslations(),
         locale: translationCtrl.locale.value,
         fallbackLocale: translationCtrl.fallbackLocale.value,
